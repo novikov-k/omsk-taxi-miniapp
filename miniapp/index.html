@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Карта коэффициентов Яндекс Такси - Омск</title>
+    
+    <!-- Meta tags -->
+    <meta name="description" content="Интерактивная карта коэффициентов спроса Яндекс Такси в Омске в реальном времени">
+    <meta name="keywords" content="такси, омск, коэффициенты, яндекс, карта">
+    <meta name="author" content="Omsk Taxi Monitor">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Карта коэффициентов Яндекс Такси - Омск">
+    <meta property="og:description" content="Мониторинг коэффициентов спроса в реальном времени">
+    <meta property="og:type" content="website">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
+    
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/css/style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚕</text></svg>">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🚕 Карта коэффициентов</h1>
+        <div class="refresh-btn" onclick="refreshData()" title="Обновить данные">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-title">Коэффициент спроса:</div>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e;"></div>
+                <span>1.0 - 1.2</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #84cc16;"></div>
+                <span>1.2 - 1.5</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #eab308;"></div>
+                <span>1.5 - 1.8</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f97316;"></div>
+                <span>1.8 - 2.0</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444;"></div>
+                <span>2.0+</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- District Info Panel -->
+    <div id="district-info" class="district-info hidden">
+        <div class="info-header">
+            <h2 id="district-name"></h2>
+            <button class="close-btn" onclick="closeInfo()" aria-label="Закрыть">×</button>
+        </div>
+        <div class="info-content">
+            <div class="coef-display">
+                <span class="coef-label">Коэффициент:</span>
+                <span id="coef-value" class="coef-value">-</span>
+            </div>
+            <div class="info-details">
+                <div class="detail-item">
+                    <span class="detail-icon">📊</span>
+                    <span id="status-text">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-icon">🕐</span>
+                    <span id="update-time">-</span>
+                </div>
+            </div>
+            <button class="monitor-btn" onclick="startMonitoring()">
+                📍 Мониторить район
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Загрузка данных...</p>
+    </div>
+
+    <!-- Info Banner (показывается только в браузере) -->
+    <div id="browser-info" style="display: none; position: fixed; bottom: 20px; left: 20px; right: 20px; background: #2481cc; color: white; padding: 16px; border-radius: 12px; text-align: center; z-index: 2000;">
+        <p style="margin: 0 0 8px 0; font-weight: 600;">💡 Откройте в Telegram для полного функционала!</p>
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">Мониторинг и уведомления доступны только в Telegram боте.</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script src="static/js/config.production.js"></script>
+    <script src="static/js/map.js"></script>
+    <script src="static/js/app.production.js"></script>
+    
+    <!-- Show browser info if not in Telegram -->
+    <script>
+        if (!window.Telegram?.WebApp) {
+            setTimeout(() => {
+                document.getElementById('browser-info').style.display = 'block';
+            }, 2000);
+            
+            // Auto hide after 10 seconds
+            setTimeout(() => {
+                const banner = document.getElementById('browser-info');
+                banner.style.opacity = '0';
+                banner.style.transition = 'opacity 0.5s';
+                setTimeout(() => banner.style.display = 'none', 500);
+            }, 12000);
+        }
+    </script>
+</body>
+</html>

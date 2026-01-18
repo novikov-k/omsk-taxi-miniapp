@@ -1,0 +1,12 @@
+# Основные зависимости для Mini App
+Flask==3.0.0
+flask-cors==4.0.0
+python-telegram-bot==21.0
+python-dotenv==1.0.0
+
+# Для парсера (опционально)
+requests==2.31.0
+aiohttp==3.9.1
+
+# Утилиты
+gunicorn==21.2.0
