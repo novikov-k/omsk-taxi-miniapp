@@ -41,11 +41,17 @@ print_success "Git установлен"
 
 # Шаг 1: Подготовка файлов
 print_step "Шаг 1: Подготовка файлов для production..."
-./prepare-deploy.sh
-if [ $? -eq 0 ]; then
-    print_success "Файлы подготовлены"
+if [ -f "./prepare-deploy.sh" ]; then
+    chmod +x ./prepare-deploy.sh
+    ./prepare-deploy.sh
+    if [ $? -eq 0 ]; then
+        print_success "Файлы подготовлены"
+    else
+        print_error "Ошибка при подготовке файлов"
+        exit 1
+    fi
 else
-    print_error "Ошибка при подготовке файлов"
+    print_error "prepare-deploy.sh не найден!"
     exit 1
 fi
 
@@ -53,13 +59,15 @@ fi
 echo ""
 print_step "Шаг 2: Настройка GitHub репозитория"
 
-read -p "$(echo -e ${YELLOW}Введите ваш GitHub username: ${NC})" GITHUB_USERNAME
+echo -n "Введите ваш GitHub username: "
+read GITHUB_USERNAME
 if [ -z "$GITHUB_USERNAME" ]; then
     print_error "Username не может быть пустым!"
     exit 1
 fi
 
-read -p "$(echo -e ${YELLOW}Введите название репозитория [omsk-taxi-miniapp]: ${NC})" REPO_NAME
+echo -n "Введите название репозитория [omsk-taxi-miniapp]: "
+read REPO_NAME
 REPO_NAME=${REPO_NAME:-omsk-taxi-miniapp}
 
 GITHUB_URL="https://github.com/${GITHUB_USERNAME}/${REPO_NAME}.git"
@@ -67,7 +75,7 @@ GITHUB_URL="https://github.com/${GITHUB_USERNAME}/${REPO_NAME}.git"
 echo ""
 print_success "GitHub URL: $GITHUB_URL"
 
-# Шаг 3: Инициализация Git (если нужно)
+# Шаг 3: Инициализация Git
 echo ""
 print_step "Шаг 3: Инициализация Git..."
 
@@ -83,7 +91,8 @@ print_step "Шаг 4: Настройка удалённого репозитор
 
 if git remote | grep -q "^origin$"; then
     print_warning "Remote 'origin' уже существует"
-    read -p "$(echo -e ${YELLOW}Обновить URL? (y/n): ${NC})" UPDATE_REMOTE
+    echo -n "Обновить URL? (y/n): "
+    read UPDATE_REMOTE
     if [ "$UPDATE_REMOTE" = "y" ]; then
         git remote set-url origin $GITHUB_URL
         print_success "URL обновлён"
@@ -103,7 +112,8 @@ print_success "Файлы добавлены в staging"
 # Шаг 6: Коммит
 print_step "Шаг 6: Создание коммита..."
 
-read -p "$(echo -e ${YELLOW}Сообщение коммита [Initial commit: Omsk Taxi Mini App]: ${NC})" COMMIT_MESSAGE
+echo -n "Сообщение коммита [Initial commit: Omsk Taxi Mini App]: "
+read COMMIT_MESSAGE
 COMMIT_MESSAGE=${COMMIT_MESSAGE:-"Initial commit: Omsk Taxi Mini App"}
 
 git commit -m "$COMMIT_MESSAGE"
@@ -128,7 +138,8 @@ print_warning "ВНИМАНИЕ: Убедитесь что репозитори�
 print_warning "Создайте репозиторий: https://github.com/new"
 echo ""
 
-read -p "$(echo -e ${YELLOW}Репозиторий создан? Продолжить push? (y/n): ${NC})" CONTINUE_PUSH
+echo -n "Репозиторий создан? Продолжить push? (y/n): "
+read CONTINUE_PUSH
 
 if [ "$CONTINUE_PUSH" != "y" ]; then
     print_warning "Push отменён. Создайте репозиторий и запустите скрипт снова."
@@ -189,8 +200,9 @@ echo ""
 print_success "Автодеплой завершён успешно! 🚀"
 echo ""
 
-# Открыть браузер (опционально)
-read -p "$(echo -e ${YELLOW}Открыть репозиторий в браузере? (y/n): ${NC})" OPEN_BROWSER
+# Открыть браузер
+echo -n "Открыть репозиторий в браузере? (y/n): "
+read OPEN_BROWSER
 
 if [ "$OPEN_BROWSER" = "y" ]; then
     if [[ "$OSTYPE" == "darwin"* ]]; then

@@ -1,0 +1,119 @@
+═══════════════════════════════════════════════════════════════
+                    КОМАНДЫ ДЛЯ БЫСТРОГО СТАРТА
+═══════════════════════════════════════════════════════════════
+
+📂 ПЕРЕХОД В ПРОЕКТ:
+
+cd ~/Documents/prj/omsk-taxi-bot
+
+═══════════════════════════════════════════════════════════════
+
+🚀 АВТОМАТИЧЕСКИЙ ДЕПЛОЙ (РЕКОМЕНДУЕТСЯ):
+
+./auto-deploy.sh
+
+═══════════════════════════════════════════════════════════════
+
+📖 ПРОЧИТАТЬ ИНСТРУКЦИИ:
+
+cat QUICK_DEPLOY.txt       # Самое краткое (2 минуты)
+cat START_HERE.txt         # Подробное (5 минут)
+cat DEPLOY_NOW.md          # С примерами
+cat DEPLOY_GUIDE.md        # Полное руководство
+
+═══════════════════════════════════════════════════════════════
+
+🧪 ЛОКАЛЬНОЕ ТЕСТИРОВАНИЕ:
+
+# Установка зависимостей
+pip install -r requirements_miniapp.txt
+
+# Настройка .env
+cp .env.example .env
+nano .env  # Добавьте TELEGRAM_BOT_TOKEN
+
+# Запуск
+./RUN_MINIAPP.sh
+
+# Откройте браузер
+open http://localhost:8080
+
+═══════════════════════════════════════════════════════════════
+
+🔧 РУЧНОЙ ДЕПЛОЙ:
+
+# Подготовка
+./prepare-deploy.sh
+
+# Git
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPO.git
+git push -u origin main
+
+# Затем в GitHub:
+# Settings → Pages → Source: GitHub Actions
+
+═══════════════════════════════════════════════════════════════
+
+✅ ПРОВЕРКА СИНТАКСИСА СКРИПТОВ:
+
+bash -n auto-deploy.sh
+bash -n prepare-deploy.sh
+
+═══════════════════════════════════════════════════════════════
+
+📊 ПРОСМОТР СТРУКТУРЫ:
+
+ls -la                     # Все файлы
+ls -la miniapp/            # Frontend
+ls -la .github/workflows/  # GitHub Actions
+
+═══════════════════════════════════════════════════════════════
+
+🔄 ОБНОВЛЕНИЕ ПОСЛЕ ИЗМЕНЕНИЙ:
+
+git add .
+git commit -m "Update: описание"
+git push
+
+# GitHub Actions автоматически задеплоит!
+
+═══════════════════════════════════════════════════════════════
+
+🐛 ОТЛАДКА:
+
+# Проверка Git статуса
+git status
+
+# Просмотр логов
+git log --oneline
+
+# Проверка remote
+git remote -v
+
+═══════════════════════════════════════════════════════════════
+
+📝 РЕДАКТИРОВАНИЕ КОНФИГУРАЦИИ:
+
+# Районы и цвета
+nano miniapp/static/js/config.production.js
+
+# Стили
+nano miniapp/static/css/style.css
+
+# После изменений:
+./prepare-deploy.sh
+git add .
+git commit -m "Update config"
+git push
+
+═══════════════════════════════════════════════════════════════
+
+🎯 БЫСТРЫЙ СТАРТ (КОПИРУЙТЕ И ВСТАВЛЯЙТЕ):
+
+cd ~/Documents/prj/omsk-taxi-bot && ./auto-deploy.sh
+
+═══════════════════════════════════════════════════════════════
