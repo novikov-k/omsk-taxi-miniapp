@@ -4,6 +4,9 @@ class MapManager {
         this.map = null;
         this.districtLayers = {};
         this.currentCoefficients = {};
+        this.userMarker = null;
+        this.userCircle = null;
+        this.watchId = null;
     }
 
     // Инициализация карты
@@ -32,6 +35,9 @@ class MapManager {
 
         // Добавляем легенду
         this.addLegend();
+
+        // Запрашиваем геолокацию пользователя
+        this.initUserLocation();
     }
 
     // Создание слоев районов
@@ -100,7 +106,19 @@ class MapManager {
 
         legend.onAdd = function() {
             const div = L.DomUtil.create('div', 'map-legend');
-            div.innerHTML = `
+
+            // Кнопка сворачивания/разворачивания
+            const toggleBtn = document.createElement('div');
+            toggleBtn.className = 'legend-toggle';
+            toggleBtn.innerHTML = '📊';
+            toggleBtn.onclick = function() {
+                div.classList.toggle('collapsed');
+                toggleBtn.innerHTML = div.classList.contains('collapsed') ? '📊' : '✕';
+            };
+
+            const content = document.createElement('div');
+            content.className = 'legend-content';
+            content.innerHTML = `
                 <div class="legend-title">Уровень спроса</div>
                 ${COLOR_SCHEME.ranges.map(range => `
                     <div class="legend-item">
@@ -109,10 +127,111 @@ class MapManager {
                     </div>
                 `).join('')}
             `;
+
+            div.appendChild(toggleBtn);
+            div.appendChild(content);
+
+            // На мобильных устройствах легенда свернута по умолчанию
+            if (window.innerWidth < 768) {
+                div.classList.add('collapsed');
+            }
+
             return div;
         };
 
         legend.addTo(this.map);
+    }
+
+    // Инициализация геолокации пользователя
+    initUserLocation() {
+        if (!navigator.geolocation) {
+            console.log('Геолокация не поддерживается');
+            return;
+        }
+
+        // Запрашиваем текущую позицию
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                this.updateUserLocation(position.coords.latitude, position.coords.longitude, position.coords.accuracy);
+            },
+            (error) => {
+                console.log('Ошибка получения геолокации:', error.message);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+
+        // Отслеживаем изменения позиции
+        this.watchId = navigator.geolocation.watchPosition(
+            (position) => {
+                this.updateUserLocation(position.coords.latitude, position.coords.longitude, position.coords.accuracy);
+            },
+            (error) => {
+                console.log('Ошибка отслеживания геолокации:', error.message);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 30000
+            }
+        );
+    }
+
+    // Обновление позиции пользователя на карте
+    updateUserLocation(lat, lon, accuracy) {
+        // Удаляем старые маркеры
+        if (this.userMarker) {
+            this.map.removeLayer(this.userMarker);
+        }
+        if (this.userCircle) {
+            this.map.removeLayer(this.userCircle);
+        }
+
+        // Создаем круг точности
+        this.userCircle = L.circle([lat, lon], {
+            radius: accuracy,
+            color: '#4285F4',
+            fillColor: '#4285F4',
+            fillOpacity: 0.15,
+            weight: 1,
+            opacity: 0.3
+        }).addTo(this.map);
+
+        // Создаем маркер пользователя
+        const userIcon = L.divIcon({
+            className: 'user-location-marker',
+            html: `
+                <div class="user-marker-outer">
+                    <div class="user-marker-inner"></div>
+                </div>
+            `,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        this.userMarker = L.marker([lat, lon], {
+            icon: userIcon,
+            zIndexOffset: 2000
+        }).addTo(this.map);
+
+        // Добавляем popup с информацией
+        this.userMarker.bindPopup(`
+            <div style="text-align: center;">
+                <strong>📍 Вы здесь</strong><br>
+                <small>Точность: ±${Math.round(accuracy)}м</small>
+            </div>
+        `);
+    }
+
+    // Очистка отслеживания геолокации
+    stopLocationTracking() {
+        if (this.watchId) {
+            navigator.geolocation.clearWatch(this.watchId);
+            this.watchId = null;
+        }
     }
 
     // Обновление коэффициентов

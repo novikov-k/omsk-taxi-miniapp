@@ -1,93 +1,76 @@
-# 🗺 Omsk Taxi Mini App
+# 🚕 Омск Такси Mini App
 
-> Интерактивная карта коэффициентов спроса Яндекс Такси в Омске
+Telegram Mini App для мониторинга коэффициентов спроса Яндекс Такси в Омске в реальном времени.
 
-[![Deploy](https://img.shields.io/badge/deploy-GitHub%20Pages-success)](https://pages.github.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-Bot-blue?logo=telegram)](https://t.me/your_bot)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.8+-green)
 
-[🚀 Демо](https://your-username.github.io/omsk-taxi-miniapp/) • [📖 Документация](DEPLOY_GUIDE.md) • [🐛 Issues](../../issues)
-
----
-
-## 📱 Скриншоты
-
-### Главный экран
-![Main Screen](https://via.placeholder.com/800x400/22c55e/ffffff?text=Interactive+Map+with+Districts)
-
-### Информация о районе
-![District Info](https://via.placeholder.com/800x400/3b82f6/ffffff?text=District+Information+Panel)
+[🚀 Открыть Mini App](https://novikov-k.github.io/omsk-taxi-miniapp/) • [📖 Документация](DEPLOY_GUIDE.md)
 
 ---
 
 ## ✨ Возможности
 
-- 🗺 **Интерактивная карта** с Leaflet.js
+- 🗺 **Интерактивная карта** Омска с 5 районами
 - 🎨 **Цветовая индикация** коэффициентов (🟢 → 🔴)
 - 🔄 **Автообновление** каждые 30 секунд
-- 📊 **Информационная панель** для каждого района
-- 📍 **Мониторинг** выбранного района
-- 🔔 **Уведомления** через Telegram бот
+- 📊 **Информация о районах** при клике
 - 📱 **Адаптивный дизайн** для мобильных
-- 🌓 **Поддержка тем** Telegram
-- ✨ **Анимации** и плавные переходы
-- 🐳 **Docker ready**
+- 🤖 **Telegram бот** с уведомлениями
 
 ---
 
 ## 🚀 Быстрый старт
 
-### Локальная разработка
+### 1. Запуск Telegram бота
 
 ```bash
-# Клонирование
-git clone https://github.com/YOUR_USERNAME/omsk-taxi-miniapp.git
+# Клонируйте репозиторий
+git clone https://github.com/novikov-k/omsk-taxi-miniapp.git
 cd omsk-taxi-miniapp
 
-# Установка зависимостей
-pip install -r requirements_miniapp.txt
-
-# Настройка
+# Настройте .env
 cp .env.example .env
-# Отредактируйте .env и добавьте TELEGRAM_BOT_TOKEN
+nano .env  # Добавьте TELEGRAM_BOT_TOKEN
 
-# Запуск
-./RUN_MINIAPP.sh
-
-# Открыть
-open http://localhost:8080
+# Запустите бота
+./RUN_BOT.sh
 ```
 
-### Деплой на GitHub Pages
+### 2. Mini App уже развёрнут!
 
-```bash
-# Подготовка
-./prepare-deploy.sh
+Mini App доступен по адресу: https://novikov-k.github.io/omsk-taxi-miniapp/
 
-# Git
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/omsk-taxi-miniapp.git
-git push -u origin main
+Просто откройте бота в Telegram и нажмите "🗺 Открыть карту"!
 
-# Включите GitHub Pages в Settings → Pages → Source: GitHub Actions
+---
+
+## 📦 Структура проекта
+
 ```
-
-**Подробнее**: [📖 DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)
+omsk-taxi-miniapp/
+├── miniapp/              # Frontend (GitHub Pages)
+│   ├── index.html
+│   └── static/
+│       ├── css/
+│       └── js/
+├── bot_miniapp.py        # Telegram бот
+├── RUN_BOT.sh           # Скрипт запуска бота
+├── .env.example         # Пример конфигурации
+└── README.md            # Этот файл
+```
 
 ---
 
 ## 🗺 Районы Омска
 
-| Район | Координаты | Описание |
-|-------|------------|----------|
+| Район | Центр | Описание |
+|-------|-------|----------|
 | Центральный | 54.9885, 73.3242 | Исторический центр |
 | Советский | 54.9500, 73.3800 | Жилой район |
-| Кировский | 54.9200, 73.4300 | Промышленный район |
-| Ленинский | 55.0300, 73.3500 | Северный район |
-| Октябрьский | 54.9700, 73.4800 | Восточный район |
+| Кировский | 54.9200, 73.4300 | Промышленный |
+| Ленинский | 55.0300, 73.3500 | Северный |
+| Октябрьский | 54.9700, 73.4800 | Восточный |
 
 ---
 
@@ -95,210 +78,87 @@ git push -u origin main
 
 | Коэффициент | Цвет | Статус |
 |-------------|------|--------|
-| 1.0 - 1.2 | 🟢 `#22c55e` | Низкий спрос |
-| 1.2 - 1.5 | 🟡 `#84cc16` | Нормальный |
-| 1.5 - 1.8 | 🟡 `#eab308` | Повышенный |
-| 1.8 - 2.0 | 🟠 `#f97316` | Высокий |
-| 2.0+ | 🔴 `#ef4444` | Очень высокий |
+| 1.0 - 1.2 | 🟢 Зеленый | Низкий спрос |
+| 1.2 - 1.5 | 🟡 Желтый | Нормальный |
+| 1.5 - 1.8 | 🟡 Оранжевый | Повышенный |
+| 1.8 - 2.0 | 🟠 Красный | Высокий |
+| 2.0+ | 🔴 Темно-красный | Очень высокий |
 
 ---
 
-## 🏗 Архитектура
+## 🤖 Команды бота
 
-```
-┌─────────────────────────────────────┐
-│         Telegram Client             │
-└──────────────┬──────────────────────┘
-               │ Opens Mini App
-               ▼
-┌─────────────────────────────────────┐
-│     Mini App (GitHub Pages)         │
-│  ┌───────────────────────────────┐ │
-│  │  index.html + Leaflet.js      │ │
-│  │  config.js + map.js + app.js  │ │
-│  └───────────────────────────────┘ │
-└──────────────┬──────────────────────┘
-               │ API Requests (optional)
-               ▼
-┌─────────────────────────────────────┐
-│   Backend API (Heroku/Railway)      │
-│  ┌───────────────────────────────┐ │
-│  │  Flask Server                 │ │
-│  │  Advanced Parser v3           │ │
-│  └───────────────────────────────┘ │
-└─────────────────────────────────────┘
-```
-
----
-
-## 📚 Документация
-
-- [📖 DEPLOY_GUIDE.md](DEPLOY_GUIDE.md) - Полное руководство по деплою
-- [🚀 QUICKSTART_MINIAPP.md](QUICKSTART_MINIAPP.md) - Быстрый старт
-- [🎨 MINIAPP_SHOWCASE.md](MINIAPP_SHOWCASE.md) - Демонстрация
-- [📋 MINIAPP_SUMMARY.txt](MINIAPP_SUMMARY.txt) - Краткая справка
-- [📄 FILES_LIST.txt](FILES_LIST.txt) - Список файлов
+- `/start` - Начать работу
+- `/map` - Открыть карту
+- `/districts` - Список районов
+- `/help` - Справка
 
 ---
 
 ## 🛠 Технологии
 
 **Frontend:**
-- HTML5, CSS3, JavaScript ES6+
-- [Leaflet.js](https://leafletjs.com/) - карты
-- [Telegram WebApp SDK](https://core.telegram.org/bots/webapps)
-- [OpenStreetMap](https://www.openstreetmap.org/) - тайлы
+- HTML5, CSS3, JavaScript
+- Leaflet.js - карты
+- Telegram WebApp SDK
+- OpenStreetMap
 
 **Backend:**
 - Python 3.8+
-- Flask - веб-фреймворк
 - python-telegram-bot
-
-**DevOps:**
-- GitHub Actions - CI/CD
-- GitHub Pages - хостинг
-- Docker - контейнеризация
+- GitHub Pages (hosting)
 
 ---
 
-## 🔧 Кастомизация
+## 📝 Настройка
 
-### Добавить район
+### Получение Bot Token
 
-Отредактируйте `miniapp/static/js/config.js`:
+1. Откройте [@BotFather](https://t.me/BotFather)
+2. Создайте бота: `/newbot`
+3. Скопируйте токен
+4. Добавьте в `.env`:
+   ```
+   TELEGRAM_BOT_TOKEN=ваш_токен
+   ```
 
-```javascript
-const OMSK_DISTRICTS = {
-    "Новый район": {
-        name: "Новый район",
-        center: [55.0000, 73.0000],
-        coordinates: [/* координаты полигона */]
-    }
-};
-```
+### Регистрация Mini App
 
-### Изменить цвета
-
-```javascript
-const COLOR_SCHEME = {
-    ranges: [
-        { min: 0, max: 1.2, color: '#your-color', label: 'Статус' }
-    ]
-};
-```
-
-### Изменить интервал обновления
-
-```javascript
-const API_CONFIG = {
-    updateInterval: 60000 // 60 секунд
-};
-```
+1. Откройте [@BotFather](https://t.me/BotFather)
+2. Выберите вашего бота
+3. `/newapp`
+4. URL: `https://novikov-k.github.io/omsk-taxi-miniapp/`
 
 ---
 
-## 📡 API
+## 🔄 Обновление
 
-### Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/` | Mini App HTML |
-| GET | `/api/coefficients` | Все коэффициенты |
-| GET | `/api/district/:name` | Данные района |
-| POST | `/api/monitor` | Начать мониторинг |
-| GET | `/api/health` | Health check |
-
-**Пример:**
-```bash
-curl https://api.example.com/api/coefficients
-```
-
----
-
-## 🐳 Docker
-
-```bash
-# Сборка
-docker build -f Dockerfile.miniapp -t omsk-taxi-miniapp .
-
-# Запуск
-docker-compose -f docker-compose.miniapp.yml up -d
-
-# Логи
-docker-compose -f docker-compose.miniapp.yml logs -f
-```
-
----
-
-## 🤝 Вклад
-
-Contributions приветствуются! 
-
-1. Fork репозитория
-2. Создайте feature branch (`git checkout -b feature/amazing`)
-3. Commit изменения (`git commit -m 'Add amazing feature'`)
-4. Push в branch (`git push origin feature/amazing`)
-5. Создайте Pull Request
-
----
-
-## 📝 Roadmap
-
-- [ ] База данных для истории
-- [ ] Графики изменений
-- [ ] Тепловая карта
-- [ ] Временная шкала
-- [ ] Экспорт в CSV
-- [ ] Push-уведомления
-- [ ] Геолокация пользователя
-- [ ] Мультиязычность
-
----
-
-## 🐛 Известные проблемы
-
-- Mock данные используются по умолчанию (требуется backend API для реальных данных)
-- Уведомления работают только в Telegram (не в браузере)
+Mini App обновляется автоматически при каждом push в `main` ветку через GitHub Actions.
 
 ---
 
 ## 📄 Лицензия
 
-MIT License - см. [LICENSE](LICENSE)
+MIT License
 
 ---
 
 ## 👨‍💻 Автор
 
-Разработано с ❤️ для водителей такси Омска
+Разработано для водителей такси Омска с ❤️
 
 **Контакты:**
-- 💬 Telegram: [@support](https://t.me/support)
-- 📧 Email: support@example.com
-- 🐛 Issues: [GitHub Issues](../../issues)
+- Telegram: @novikov_k
+- GitHub: [@novikov-k](https://github.com/novikov-k)
 
 ---
 
 ## 🙏 Благодарности
 
-- [Leaflet.js](https://leafletjs.com/) - за отличную библиотеку карт
-- [Telegram](https://telegram.org/) - за Web App API
-- [OpenStreetMap](https://www.openstreetmap.org/) - за карты
-- Все contributors проекта
-
----
-
-## 📊 Статистика
-
-![GitHub stars](https://img.shields.io/github/stars/YOUR_USERNAME/omsk-taxi-miniapp?style=social)
-![GitHub forks](https://img.shields.io/github/forks/YOUR_USERNAME/omsk-taxi-miniapp?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/YOUR_USERNAME/omsk-taxi-miniapp?style=social)
+- [Leaflet.js](https://leafletjs.com/) - библиотека карт
+- [Telegram](https://telegram.org/) - платформа
+- [OpenStreetMap](https://www.openstreetmap.org/) - карты
 
 ---
 
 **⭐ Если проект был полезен, поставьте звёздочку!**
-
----
-
-Made with 🚕 in Omsk, Russia

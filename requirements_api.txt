@@ -1,0 +1,16 @@
+# API Server Dependencies
+flask==3.0.0
+flask-cors==4.0.0
+
+# Async HTTP requests for parser
+aiohttp==3.9.1
+
+# Environment variables
+python-dotenv==1.0.0
+
+# SSL support
+certifi==2023.11.17
+
+# For parsing
+beautifulsoup4==4.12.2
+lxml==4.9.3
